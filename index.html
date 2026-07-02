@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#4a90e2">
+<link rel="manifest" href="manifest.json">
+<title>Hangares</title>
+<style>
+  body, html {
+    margin: 0; padding: 0;
+    font-family: Arial, sans-serif;
+    background: #f5f5f5;
+    height: 100vh;
+  }
+  .page {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    height: calc(100vh - 70px);
+    overflow-y: auto;
+    padding: 10px;
+    background: linear-gradient(to bottom, #e0e7ef, #ffffff);
+  }
+  .page.active { display: flex; }
+  .title-top, .title-center {
+    background: #fff;
+    border: 1px solid #9bb1c9;
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin: 6px;
+    font-weight: bold;
+    text-align: center;
+    width: 80%;
+    min-height: 28px;
+  }
+  .title-center { width: 60%; font-size: 18px; }
+  .content {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    justify-content: space-around;
+  }
+  .column {
+    width: 45%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rect {
+    background: white;
+    margin: 4px 0;
+    padding: 6px 8px;
+    width: 90%;
+    text-align: center;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    font-size: 22px;
+    min-height: 24px;
+    outline: none;
+  }
+  .nav-buttons {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #fff;
+    padding: 10px 16px;
+    border-radius: 16px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    user-select: none;
+  }
+  .nav-buttons button {
+    background: #4a90e2;
+    border: none;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
+    font-size: 16px;
+    padding: 10px 18px;
+  }
+  .page-indicator {
+    font-weight: bold;
+    font-size: 16px;
+  }
+</style>
+</head>
+<body>
+
+  <div id="pagesContainer"></div>
+
+<div class="nav-buttons">
+  <button id="prevBtn">⏪ Anterior</button>
+  <div class="page-indicator" id="pageIndicator">Página 1 / 6</div>
+  <button id="nextBtn">Próxima ⏩</button>
+</div>
+
+<script>
+  const totalPages = 8;
+  let currentPage = 0;
+  const pagesContainer = document.getElementById('pagesContainer');
+
+  // Cria as páginas
+  function createPages() {
+    for(let p=1; p<=totalPages; p++) {
+      const page = document.createElement('div');
+      page.className = 'page';
+      page.id = `page${p}`;
+
+      const titleTop = document.createElement('div');
+      titleTop.className = 'title-top';
+      titleTop.contentEditable = "true";
+      titleTop.id = `t${p}`;
+      page.appendChild(titleTop);
+
+      const titleCenter = document.createElement('div');
+      titleCenter.className = 'title-center';
+      titleCenter.contentEditable = "true";
+      titleCenter.id = `c${p}`;
+      page.appendChild(titleCenter);
+
+      const content = document.createElement('div');
+      content.className = 'content';
+
+      const colLeft = document.createElement('div');
+      colLeft.className = 'column';
+      for(let i=1;i<=15;i++) {
+        const rect = document.createElement('div');
+        rect.className = 'rect';
+        rect.contentEditable = "true";
+        rect.id = `p${p}l${i}`;
+        colLeft.appendChild(rect);
+      }
+
+      const colRight = document.createElement('div');
+      colRight.className = 'column';
+      for(let i=1;i<=15;i++) {
+        const rect = document.createElement('div');
+        rect.className = 'rect';
+        rect.contentEditable = "true";
+        rect.id = `p${p}r${i}`;
+        colRight.appendChild(rect);
+      }
+
+      content.appendChild(colLeft);
+      content.appendChild(colRight);
+      page.appendChild(content);
+      pagesContainer.appendChild(page);
+    }
+  }
+
+  // Carrega o conteúdo salvo
+  function loadContent() {
+    document.querySelectorAll('[contenteditable]').forEach(div => {
+      const saved = localStorage.getItem(div.id);
+      if(saved !== null) div.textContent = saved;
+    });
+  }
+
+  // Salva ao sair do campo
+  function saveOnBlur(e) {
+    if(e.target && e.target.isContentEditable) {
+      localStorage.setItem(e.target.id, e.target.textContent);
+    }
+  }
+
+  // Atualiza a página visível
+  function showPage(n) {
+    document.querySelectorAll('.page').forEach((page, idx) => {
+      page.classList.toggle('active', idx === n);
+    });
+    document.getElementById('pageIndicator').textContent = `Página ${n+1} / ${totalPages}`;
+    currentPage = n;
+  }
+
+  // Botões
+  document.getElementById('prevBtn').addEventListener('click', () => {
+    if(currentPage>0) showPage(currentPage-1);
+  });
+  document.getElementById('nextBtn').addEventListener('click', () => {
+    if(currentPage<totalPages-1) showPage(currentPage+1);
+  });
+
+  // Inicialização
+  createPages();
+  loadContent();
+  showPage(0);
+
+  // Listener para salvar
+  pagesContainer.addEventListener('focusout', saveOnBlur);
+</script>
+</body>
+</html>
